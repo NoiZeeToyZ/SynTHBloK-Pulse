@@ -232,6 +232,9 @@ std::string PulseTuneQuantity::getString() {
 }
 
 static std::string hzText(float hz) {
+    // (Nov 29 2026, UI fuzzer: NaN / huge Hz overflowed the int cast below) display text only, sound untouched
+    if (!std::isfinite(hz)) return "--- Hz";
+    hz = std::min(hz, 999999.f);
     if (hz < 1.f) return string::f("%.3f Hz", hz);
     if (hz < 20.f) return string::f("%.2f Hz", hz);
     static const char* nn[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
@@ -357,10 +360,9 @@ struct PulseWidget : ModuleWidget {
     PulseWidget(Pulse* module) {
         setModule(module);
         box.size = Vec(mm2px(PW), RACK_GRID_HEIGHT);
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 3.5f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(PW - 3.5f, 3.5f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 125.f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(PW - 3.5f, 125.f))));
+        // Panel polish (Nov 29 2026): VCV screw spots + NoiZee ToYz lettering on the bottom rail
+        addStdScrews(this);
+        addNztFooter(this);
         PulseDisplay* d = new PulseDisplay;
         d->m = module;
         d->box.pos = mm2px(Vec(5.f, 10.5f));
@@ -428,9 +430,9 @@ struct PulseWidget : ModuleWidget {
         nvgStrokeColor(vg, nvgRGB(0x2c, 0x2c, 0x2c)); nvgStrokeWidth(vg, mm2px(0.25f)); nvgStroke(vg);
         // the outputs' plate
         nvgBeginPath(vg);
-        nvgRoundedRect(vg, mm2px(JX[2] - 5.2f), mm2px(JY[1] - 7.8f), mm2px(JX[5] - JX[2] + 10.4f), mm2px(12.f), mm2px(1.f));
+        nvgRoundedRect(vg, mm2px(JX[2] - 3.9f), mm2px(JY[1] - 7.8f), mm2px(JX[5] - JX[2] + 7.8f), mm2px(12.f), mm2px(1.f));   // polish Nov 29 2026: even margins, inside the frame (was 0.7 mm through it)
         nvgFillColor(vg, nvgRGB(0x0b, 0x0b, 0x0b)); nvgFill(vg);
-        const NVGcolor lab = nvgRGB(0xbb, 0xbb, 0xbb), dim = nvgRGB(0x80, 0x80, 0x80), org = nvgRGB(0xff, 0x8a, 0x1e);
+        const NVGcolor lab = nvgRGB(0xbb, 0xbb, 0xbb), org = nvgRGB(0xff, 0x8a, 0x1e);
         oled::mtxTitle(vg, "PULSE");
         for (int r = 0; r < 4; r++)
             for (int c = 0; c < 4; c++) {
@@ -444,7 +446,6 @@ struct PulseWidget : ModuleWidget {
         gText(vg, mm2px(JX[0]), mm2px(JY[1] - 5.4f), 5.5f, lab, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, "VCA");
         const char* J2[4] = {"AUDIO", "LFO", "ENV", "EOC"};
         for (int i = 0; i < 4; i++) gText(vg, mm2px(JX[i + 2]), mm2px(JY[1] - 5.4f), 5.5f, org, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, J2[i]);
-        gText(vg, w * 0.5f, mm2px(127.9f), mm2px(1.944f) * 1.4f, dim, NVG_ALIGN_CENTER | NVG_ALIGN_BASELINE, "NoiZee ToyZ");
         ModuleWidget::draw(args);
     }
 };
