@@ -420,18 +420,19 @@ struct PulseWidget : ModuleWidget {
     void draw(const DrawArgs& args) override {
         NVGcontext* vg = args.vg;
         float w = box.size.x, h = box.size.y;
-        nvgBeginPath(vg); nvgRect(vg, 0, 0, w, h); nvgFillColor(vg, nvgRGB(0x11, 0x11, 0x11)); nvgFill(vg);
-        nvgFillPaint(vg, nvgLinearGradient(vg, 0, 0, 0, h, nvgRGBA(255, 255, 255, 9), nvgRGBA(0, 0, 0, 41))); nvgFill(vg);
+        nvgBeginPath(vg); nvgRect(vg, 0, 0, w, h); nvgFillColor(vg, nvgRGB(0x0e, 0x0e, 0x0e)); nvgFill(vg);   // same face as the SVG panels
+        // (Nick, Nov 29 2026) flat face, no gradient
         nvgBeginPath(vg); nvgRect(vg, 0, 0, w, mm2px(7.f)); nvgFillColor(vg, nvgRGB(8, 8, 8)); nvgFill(vg);
         nvgBeginPath(vg); nvgRect(vg, 0, mm2px(7.f) - 0.45f, w, 0.9f); nvgFillColor(vg, nvgRGBA(255, 122, 0, 190)); nvgFill(vg);
         float ci = mm2px(2.5f);
         nvgBeginPath(vg); nvgRoundedRect(vg, ci, mm2px(9.f), w - 2.f * ci, mm2px(113.f), mm2px(1.2f));
-        nvgFillColor(vg, nvgRGB(0x16, 0x16, 0x16)); nvgFill(vg);
+        nvgFillColor(vg, nvgRGB(0x14, 0x14, 0x14)); nvgFill(vg);   // same card as the SVG panels
         nvgStrokeColor(vg, nvgRGB(0x2c, 0x2c, 0x2c)); nvgStrokeWidth(vg, mm2px(0.25f)); nvgStroke(vg);
         // the outputs' plate
         nvgBeginPath(vg);
         nvgRoundedRect(vg, mm2px(JX[2] - 3.9f), mm2px(JY[1] - 7.8f), mm2px(JX[5] - JX[2] + 7.8f), mm2px(12.f), mm2px(1.f));   // polish Nov 29 2026: even margins, inside the frame (was 0.7 mm through it)
-        nvgFillColor(vg, nvgRGB(0x0b, 0x0b, 0x0b)); nvgFill(vg);
+        nvgFillColor(vg, nvgRGB(0x21, 0x21, 0x21)); nvgFill(vg);   // house output plate (Nov 29 2026): #212121, orange edge
+        nvgStrokeColor(vg, nvgRGBA(255, 122, 0, 150)); nvgStrokeWidth(vg, mm2px(0.3f)); nvgStroke(vg);
         const NVGcolor lab = nvgRGB(0xbb, 0xbb, 0xbb), org = nvgRGB(0xff, 0x8a, 0x1e);
         oled::mtxTitle(vg, "PULSE");
         for (int r = 0; r < 4; r++)
@@ -442,10 +443,10 @@ struct PulseWidget : ModuleWidget {
             }
         nvgBeginPath(vg); nvgRect(vg, mm2px(4.f), mm2px(94.6f), w - mm2px(8.f), 0.6f); nvgFillColor(vg, nvgRGB(0x2c, 0x2c, 0x2c)); nvgFill(vg);
         const char* J1[6] = {"TRIG", "GATE", "V/OCT", "RATE", "FLUT", "CUT"};
-        for (int i = 0; i < 6; i++) gText(vg, mm2px(JX[i]), mm2px(JY[0] - 5.4f), 5.5f, lab, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, J1[i]);
-        gText(vg, mm2px(JX[0]), mm2px(JY[1] - 5.4f), 5.5f, lab, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, "VCA");
+        for (int i = 0; i < 6; i++) gText(vg, mm2px(JX[i]), mm2px(JY[0] - 5.4f), 6.6f, lab, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, J1[i]);
+        gText(vg, mm2px(JX[0]), mm2px(JY[1] - 5.4f), 6.6f, lab, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, "VCA");
         const char* J2[4] = {"AUDIO", "LFO", "ENV", "EOC"};
-        for (int i = 0; i < 4; i++) gText(vg, mm2px(JX[i + 2]), mm2px(JY[1] - 5.4f), 5.5f, org, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, J2[i]);
+        for (int i = 0; i < 4; i++) gText(vg, mm2px(JX[i + 2]), mm2px(JY[1] - 5.4f), 6.6f, nvgRGB(0xff, 0xff, 0xff), NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, J2[i]);
         ModuleWidget::draw(args);
     }
 };
